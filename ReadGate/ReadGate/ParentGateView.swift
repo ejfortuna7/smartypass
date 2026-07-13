@@ -32,6 +32,9 @@ struct ParentPINPad: View {
 
     private let selectionStore = SelectionStore()
     private static let pinLength = 4
+    /// One fixed size for every key AND the bottom-row spacer — alignment
+    /// is geometric, not dependent on a button style's internal padding.
+    private static let keySize: CGFloat = 76
 
     @State private var entry = ""
     @State private var firstEntry: String?
@@ -55,20 +58,25 @@ struct ParentPINPad: View {
     private var pinPad: some View {
         VStack(spacing: 24) {
             Image(systemName: "lock.shield")
-                .font(.system(size: 40))
+                .font(.system(size: 32, weight: .medium))
                 .foregroundStyle(.tint)
+                .padding(18)
+                .background(Circle().fill(Color.accentColor.opacity(0.1)))
 
             Text(title)
-                .font(.title3.bold())
+                .font(.system(.title3, design: .rounded).bold())
 
             HStack(spacing: 16) {
                 ForEach(0..<Self.pinLength, id: \.self) { index in
                     Circle()
-                        .strokeBorder(.secondary, lineWidth: 1.5)
+                        .strokeBorder(index < entry.count ? Color.accentColor : .secondary.opacity(0.5),
+                                      lineWidth: 1.5)
                         .background(Circle().fill(index < entry.count ? Color.accentColor : .clear))
-                        .frame(width: 16, height: 16)
+                        .frame(width: 15, height: 15)
+                        .scaleEffect(index < entry.count ? 1.15 : 1)
                 }
             }
+            .animation(.spring(duration: 0.2), value: entry.count)
 
             if let message {
                 Text(message)
@@ -198,22 +206,27 @@ struct ParentPINPad: View {
     }
 
     private var keypad: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 14) {
             ForEach([[1, 2, 3], [4, 5, 6], [7, 8, 9]], id: \.self) { row in
-                HStack(spacing: 12) {
+                HStack(spacing: 14) {
                     ForEach(row, id: \.self) { digit in key(digit) }
                 }
             }
-            HStack(spacing: 12) {
-                Color.clear.frame(width: 72, height: 56)
+            HStack(spacing: 14) {
+                // Same fixed size as a key, so 0 sits exactly under 8.
+                Color.clear.frame(width: Self.keySize, height: Self.keySize)
                 key(0)
                 Button {
                     entry = String(entry.dropLast())
                 } label: {
                     Image(systemName: "delete.left")
-                        .frame(width: 72, height: 56)
+                        .font(.title3.weight(.medium))
+                        .frame(width: Self.keySize, height: Self.keySize)
+                        .background(Circle().fill(Color.accentColor.opacity(0.08)))
+                        .contentShape(Circle())
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
             }
         }
     }
@@ -223,10 +236,14 @@ struct ParentPINPad: View {
             tap(digit)
         } label: {
             Text("\(digit)")
-                .font(.title2)
-                .frame(width: 72, height: 56)
+                .font(.system(.title2, design: .rounded).weight(.semibold))
+                .frame(width: Self.keySize, height: Self.keySize)
+                .background(Circle().fill(Color.accentColor.opacity(0.08)))
+                .overlay(Circle().strokeBorder(Color.accentColor.opacity(0.15), lineWidth: 1))
+                .contentShape(Circle())
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.plain)
+        .foregroundStyle(.tint)
     }
 
     private func tap(_ digit: Int) {
