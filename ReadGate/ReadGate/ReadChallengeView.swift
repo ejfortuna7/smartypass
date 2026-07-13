@@ -249,10 +249,15 @@ final class ReadChallengeModel: ObservableObject {
             try scheduler.grantUnlock() // duration = parent-configured setting
             streak = 0
             refreshUnlockState()
+            // Growth: on-device counter only (nothing leaves the phone).
+            // Evidence for the parent-side review prompt — never prompts here.
+            GrowthAnalytics.shared.track(.unlockEarned)
             if let expiry = unlockExpiry {
                 UnlockLiveActivity.start(until: expiry)
             }
         } catch {
+            GrowthAnalytics.shared.track(.unlockFailed)
+            ReviewRequestManager.shared.recordFrustration()
             feedback = .unlockFailed(error.localizedDescription)
         }
     }

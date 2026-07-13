@@ -110,6 +110,14 @@ final class PremiumStore: ObservableObject {
                transaction.revocationDate == nil {
                 purchasedThisSession = true
                 isPremium = true          // deliver content immediately
+                // Growth: on-device counter only, nothing leaves the phone.
+                if transaction.productID.hasSuffix(".yearly") {
+                    GrowthAnalytics.shared.track(.purchaseYearly)
+                } else if transaction.productID.hasSuffix(".monthly") {
+                    GrowthAnalytics.shared.track(.purchaseMonthly)
+                } else {
+                    GrowthAnalytics.shared.track(.purchaseLifetime)
+                }
             }
             await transaction.finish()
             await refreshEntitlements()   // reconcile in the background
@@ -126,6 +134,7 @@ final class PremiumStore: ObservableObject {
     }
 
     func restore() async {
+        GrowthAnalytics.shared.track(.restorePurchase)
         try? await AppStore.sync()
         await refreshEntitlements()
     }
@@ -175,7 +184,16 @@ struct PaywallView: View {
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 } else {
-                    ForEach(store.products, id: \.id) { product in
+                    // Growth: every plan unlocks identical features — say so,
+                    // or the three buttons read as three different tiers.
+                    Text("Every plan unlocks all of Premium. Just pick how you'd like to pay.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+
+                    // Growth: yearly first (anchor), then lifetime, then monthly.
+                    // Ascending-price order buried the best-value plan last.
+                    ForEach(displayProducts, id: \.id) { product in
                         Button {
                             Task {
                                 await store.purchase(product)
@@ -183,8 +201,11 @@ struct PaywallView: View {
                             }
                         } label: {
                             VStack(spacing: 2) {
-                                Text(product.displayName).font(.headline)
+                                Text(planTitle(for: product)).font(.headline)
                                 Text(priceLine(for: product)).font(.subheadline)
+                                if let detail = planDetail(for: product) {
+                                    Text(detail).font(.caption)
+                                }
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
@@ -231,7 +252,22 @@ struct PaywallView: View {
                     Button("Done") { dismiss() }
                 }
             }
+            .onAppear {
+                // Growth: on-device funnel counter (paywall exposure).
+                GrowthAnalytics.shared.track(.paywallView)
+            }
         }
+    }
+
+    /// Yearly (anchor) → lifetime → monthly.
+    private var displayProducts: [Product] {
+        store.products.sorted { displayRank($0) < displayRank($1) }
+    }
+
+    private func displayRank(_ product: Product) -> Int {
+        if product.id.hasSuffix(".yearly") { return 0 }
+        if product.id.hasSuffix(".lifetime") { return 1 }
+        return 2
     }
 
     private func benefit(_ text: String) -> some View {
@@ -239,22 +275,53 @@ struct PaywallView: View {
             .font(.subheadline)
     }
 
-    /// "$29.99 · 7-day free trial" when an intro offer exists, else the price.
+    /// Plain-language plan names — three payment schedules, not three tiers.
+    /// (Independent of ASC display names, which are queued for rename.)
+    private func planTitle(for product: Product) -> String {
+        if product.id.hasSuffix(".yearly") { return "Annual — Best Value" }
+        if product.id.hasSuffix(".monthly") { return "Monthly" }
+        return "Lifetime"
+    }
+
+    /// Price WITH its billing period — "$4.99 / month", never a bare "$4.99".
+    /// Trials spelled out: "7 days free, then $29.99 / year".
     private func priceLine(for product: Product) -> String {
-        if let intro = product.subscription?.introductoryOffer,
-           intro.paymentMode == .freeTrial {
-            let p = intro.period
-            let unit: String
-            switch p.unit {
-            case .day: unit = p.value == 1 ? "day" : "\(p.value)-day"
-            case .week: unit = p.value == 1 ? "week" : "\(p.value)-week"
-            case .month: unit = p.value == 1 ? "month" : "\(p.value)-month"
-            case .year: unit = p.value == 1 ? "year" : "\(p.value)-year"
-            @unknown default: unit = ""
-            }
-            let trial = p.unit == .week && p.value == 1 ? "7-day" : unit
-            return "\(product.displayPrice) · \(trial) free trial"
+        guard let sub = product.subscription else {
+            return "\(product.displayPrice) once"
         }
-        return product.displayPrice
+        let unit: String
+        switch sub.subscriptionPeriod.unit {
+        case .year: unit = "year"
+        case .month: unit = "month"
+        case .week: unit = "week"
+        case .day: unit = "day"
+        @unknown default: unit = ""
+        }
+        let base = "\(product.displayPrice) / \(unit)"
+        if let intro = sub.introductoryOffer, intro.paymentMode == .freeTrial {
+            let p = intro.period
+            let days: Int
+            switch p.unit {
+            case .day: days = p.value
+            case .week: days = p.value * 7
+            case .month: days = p.value * 30
+            case .year: days = p.value * 365
+            @unknown default: days = p.value
+            }
+            return "\(days) days free, then \(base)"
+        }
+        return base
+    }
+
+    /// One clarifying line per plan — answers "why this one?" and "when does it end?"
+    private func planDetail(for product: Product) -> String? {
+        if product.id.hasSuffix(".yearly") {
+            let perMonth = (product.price / 12).formatted(product.priceFormatStyle)
+            return "About \(perMonth)/month · cancel anytime during the free week and pay nothing"
+        }
+        if product.id.hasSuffix(".monthly") {
+            return "Renews monthly · cancel anytime"
+        }
+        return "Pay once, keep Premium forever — no renewals"
     }
 }

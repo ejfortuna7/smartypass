@@ -28,6 +28,7 @@ struct ParentSettingsView: View {
     /// paywall is up. Restored on purchase, discarded on dismissal — so an
     /// unpaid oversized selection can never linger in staging.
     @State private var oversizedSelection: FamilyActivitySelection?
+    @State private var showFeedbackSheet = false
 
     private let selectionStore = SelectionStore()
     private let shield = ShieldController()
@@ -158,6 +159,17 @@ struct ParentSettingsView: View {
                 .foregroundStyle(.secondary)
             }
 
+            Section("Feedback") {
+                Button {
+                    showFeedbackSheet = true
+                } label: {
+                    Label("Enjoying SmartyPass? Tell us", systemImage: "heart.text.square")
+                }
+                Text("Love it? A rating helps other parents find it. Something wrong? Your note comes straight to the developer.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Diagnostics") {
                 Text(diagnosticsSummary)
                     .font(.caption2)
@@ -207,6 +219,7 @@ struct ParentSettingsView: View {
                 pendingShieldSave = false
             }
         }) { PaywallView(store: premium) }
+        .sheet(isPresented: $showFeedbackSheet) { FeedbackPromptView() }
         .onAppear {
             if let saved = selectionStore.load() { selection = saved }
             blockAll = selectionStore.blockAllApps
@@ -214,6 +227,10 @@ struct ParentSettingsView: View {
             requiredStreak = selectionStore.requiredStreak
             enabledLevels = selectionStore.enabledLevels
             difficulty = selectionStore.difficulty
+            // Growth: parent is provably present (PIN gate). Prompts only
+            // after ≥5 successful child unlocks, never near a failure,
+            // self-throttled to Apple's 3-per-year limit.
+            ReviewRequestManager.shared.requestReviewIfAppropriate()
         }
     }
 
@@ -278,6 +295,7 @@ struct ParentSettingsView: View {
             shield.applyBlockAll()
             do {
                 try scheduler.startEnforcement()
+                GrowthAnalytics.shared.track(.shieldEnabled)
                 statusMessage = "Shield active — every app is blocked. Enforcement is handled by the system."
             } catch {
                 statusMessage = "Shield applied, but enforcement scheduling failed: \(error.localizedDescription)"
@@ -300,6 +318,7 @@ struct ParentSettingsView: View {
         shield.apply(selection)
         do {
             try scheduler.startEnforcement()
+            GrowthAnalytics.shared.track(.shieldEnabled)
             statusMessage = "Shield active. Enforcement is handled by the system — force-closing the app will not lift it."
         } catch {
             statusMessage = "Shield applied, but enforcement scheduling failed: \(error.localizedDescription)"
