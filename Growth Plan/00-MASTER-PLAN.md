@@ -37,7 +37,7 @@ New files land in the Xcode targets automatically (project uses synchronized fol
 - **`landing-page-draft.md`** — drop-in `index.md` for your GitHub Pages repo. Not deployed.
 - **`RevenueModel.xlsx`** — live prices loaded, 3 scenarios, 12-month projection, weekly scorecard tab. Base case (1,000 downloads/mo, 8% trial-start, 40% trial→paid, 8% churn): ~250 paid subs and ~$900 net MRR at month 12, ~$6.8K year-1 net. Conservative ≈ ⅓ of that; optimistic ≈ 3×. **Sensitivity: trial→paid conversion moves revenue most; downloads second; price barely (it's a multiplier, not a lever, at this scale).**
 
-**Pricing verdict (Phase 3):** keep $4.99 / $29.99 / $49.99 — the structure is already right (annual at exactly 50% of monthly×12, trial on annual, lifetime as top anchor). The problem was presentation, not price — fixed on the branch. Revisit raising monthly to $6.99 only after 100+ subscribers of data. Verify **Small Business Program** enrollment in ASC (85% vs 70% payout — the cheapest revenue lever that exists).
+**Pricing verdict (Phase 3, decided with Eric Jul 12):** keep Monthly $4.99 and Annual $29.99 (annual at exactly 50% of monthly×12, trial on annual); **cut Lifetime $49.99 → $19.99** as the impulse-friendly pay-once option for parents who feel a simple app shouldn't be a subscription — without capping recurring revenue (one-time-only at $4.99 modeled to ~25% of subscription revenue). Staged in `ReadGate/ReadGate.storekit` on the branch for local Xcode testing; the live ASC price change is Eric's action (queue #10). Revisit raising monthly to $6.99 only after 100+ subscribers of data. Verify **Small Business Program** enrollment in ASC (85% vs 70% payout — the cheapest revenue lever that exists).
 
 **Measurement (Phase 5):** App Store Connect gives impressions → page views → downloads → proceeds → ratings; `GrowthAnalytics` (Diagnostics section) gives setup → unlocks → paywall views → purchases. Fill the scorecard tab every Monday, 5 minutes.
 
@@ -67,6 +67,7 @@ New files land in the Xcode targets automatically (project uses synchronized fol
 | 7 | Landing page | landing-page-draft.md | Copy into github-pages repo, push |
 | 8 | Apple Search Ads | structure in 02-Plan | Create only after week-7 gate (≥15 ratings) |
 | 9 | Email address decision | — | Standardize ejfortuna7 vs ericfortuna1 |
+| 10 | Lifetime price cut | ReadGate.storekit staged | In ASC: Lifetime Unlock $49.99 → $19.99 |
 
 ## How to ship the growth-plan branch (when you're ready)
 
