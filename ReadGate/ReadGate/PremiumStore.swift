@@ -165,11 +165,17 @@ struct PaywallView: View {
             ScrollView {
             VStack(spacing: 18) {
                 Image(systemName: "lock.shield.fill")
-                    .font(.system(size: 44))
-                    .foregroundStyle(.tint)
+                    .font(.system(size: 38, weight: .medium))
+                    .foregroundStyle(.white)
+                    .padding(20)
+                    .background(
+                        Circle()
+                            .fill(SPTheme.purpleGradient)
+                            .shadow(color: SPTheme.purple.opacity(0.35), radius: 14, y: 7)
+                    )
 
                 Text("SmartyPass Premium")
-                    .font(.title.bold())
+                    .font(.system(.title, design: .rounded).bold())
 
                 VStack(alignment: .leading, spacing: 10) {
                     benefit("Block unlimited apps and categories")
@@ -271,8 +277,13 @@ struct PaywallView: View {
     }
 
     private func benefit(_ text: String) -> some View {
-        Label(text, systemImage: "checkmark.circle.fill")
-            .font(.subheadline)
+        Label {
+            Text(text)
+        } icon: {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+        }
+        .font(.subheadline)
     }
 
     /// Plain-language plan names — three payment schedules, not three tiers.

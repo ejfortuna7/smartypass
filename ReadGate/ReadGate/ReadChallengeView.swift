@@ -269,14 +269,17 @@ struct ReadChallengeView: View {
     @StateObject private var model = ReadChallengeModel()
 
     var body: some View {
-        VStack(spacing: 24) {
-            if model.isUnlocked {
-                unlockedView
-            } else {
-                challengeView
+        ZStack {
+            SPTheme.page.ignoresSafeArea()
+            VStack(spacing: 24) {
+                if model.isUnlocked {
+                    unlockedView
+                } else {
+                    challengeView
+                }
             }
+            .padding()
         }
-        .padding()
         .navigationTitle("SmartyPass")
         .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { _ in
             // UI refresh only — actual re-locking is done by the system extension.
@@ -286,10 +289,17 @@ struct ReadChallengeView: View {
 
     private var unlockedView: some View {
         VStack(spacing: 16) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(.green)
-            Text("You did it!").font(.largeTitle.bold())
+            Image(systemName: "checkmark.seal.fill")
+                .font(.system(size: 56))
+                .foregroundStyle(.white)
+                .padding(22)
+                .background(
+                    Circle()
+                        .fill(SPTheme.greenGradient)
+                        .shadow(color: .green.opacity(0.35), radius: 14, y: 6)
+                )
+            Text("You did it!")
+                .font(.system(.largeTitle, design: .rounded).bold())
             Text("Your apps are unlocked.")
                 .font(.title3)
                 .foregroundStyle(.secondary)
@@ -323,6 +333,10 @@ struct ReadChallengeView: View {
 
     private static func countdown(until expiry: Date) -> String {
         let s = max(0, Int(expiry.timeIntervalSinceNow.rounded()))
+        // Hour-long windows read as H:MM:SS — "120:00" confused parents.
+        if s >= 3600 {
+            return String(format: "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
+        }
         return String(format: "%d:%02d", s / 60, s % 60)
     }
 
@@ -333,9 +347,10 @@ struct ReadChallengeView: View {
                 Text("Streak")
             } currentValueLabel: {
                 Text("\(model.streak) / \(model.requiredStreak)")
+                    .font(.subheadline.weight(.semibold))
             }
             .gaugeStyle(.accessoryLinear)
-            .tint(.green)
+            .tint(Gradient(colors: [.green, .mint]))
 
             Spacer(minLength: 16)
 
@@ -348,11 +363,20 @@ struct ReadChallengeView: View {
                             .font(.system(size: 52))
                             .symbolEffect(.bounce, value: model.challenge)
                         Text("Tap to hear the word again")
-                            .font(.subheadline)
+                            .font(.subheadline.weight(.medium))
                     }
                     .padding(24)
                     .frame(maxWidth: .infinity)
-                    .background(.blue.opacity(0.1), in: RoundedRectangle(cornerRadius: 20))
+                    .background(
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .fill(LinearGradient(colors: [.blue.opacity(0.18), .blue.opacity(0.07)],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .shadow(color: .blue.opacity(0.18), radius: 12, y: 6)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .strokeBorder(.blue.opacity(0.25), lineWidth: 1)
+                    )
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.blue)
@@ -385,10 +409,20 @@ struct ReadChallengeView: View {
                         .font(.system(size: 32, weight: .bold, design: .rounded))
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
+                        .foregroundStyle(SPTheme.greenDeep)
                         .frame(maxWidth: .infinity, minHeight: 84)
+                        .background(
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .fill(Color(.systemBackground))
+                                .shadow(color: .black.opacity(0.10), radius: 8, y: 4)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .strokeBorder(.green.opacity(0.45), lineWidth: 1.5)
+                        )
+                        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
-                .buttonStyle(.bordered)
-                .tint(.green)
+                .buttonStyle(.plain)
             }
         }
         .padding(.bottom, 4)

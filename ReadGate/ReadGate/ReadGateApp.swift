@@ -18,6 +18,7 @@ struct ReadGateApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .tint(SPTheme.purple)   // brand accent app-wide (PIN pad, toggles, links)
                 .environmentObject(authModel)
                 .task { await authModel.requestAuthorization() }
                 .onChange(of: scenePhase) { _, phase in
