@@ -1,0 +1,11 @@
+# Kind Geometry
+
+A movement built on the belief that trust is a shape before it is a word. Forms are few, soft-shouldered, and certain: the circle that holds, the rounded block that shelters, the crossing stroke that speaks. Nothing decorative survives; everything that remains carries weight. The work must read at the scale of a fingernail and reward study at the scale of a wall — the same silhouette, honest at every distance. This dual legibility is not an accident of reduction but the product of painstaking calibration, each radius and interval adjusted through countless passes until the composition feels inevitable.
+
+Space is generosity. Wide, even margins act as an act of kindness toward the eye; the central form floats with the calm of something that has nothing to prove. Symmetry is used the way a parent uses routine — as reassurance, not rigidity. A single axis anchors the whole, and every mass is balanced against it with master-level precision, the kind of equilibrium that looks effortless only because it was labored over.
+
+Color is a handshake. One deep, grounded field — the color of responsibility — meets one warm, paper-soft mass — the color of welcome — and one bright ember of play placed exactly where the meaning lives. Never more than three voices. Saturation is confident but never shrill; contrast is tuned so the smallest rendering keeps its clarity and the largest keeps its warmth. The palette must feel mixed by hand, chosen by someone at the absolute top of their craft.
+
+Rhythm comes from repetition with restraint: matched radii echoing through every corner, stroke weights in strict ratio, negative space cut with the same care as positive form. The crossing gesture — two strokes meeting — is the movement's quiet signature: an intersection that is simultaneously a closure and an invitation, a small ceremony of effort exchanged for freedom.
+
+Text is nearly absent. If a word appears, it appears as architecture, not caption. The object itself is the sentence. The final artifact should feel meticulously crafted — polished until every edge, every optical correction, every half-pixel of alignment testifies to deep expertise — an emblem simple enough for a child to love and exact enough for a parent to believe.

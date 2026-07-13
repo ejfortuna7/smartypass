@@ -1,0 +1,8 @@
+APP RENAME INDEX
+
+Old name: Read Gate / ReadGateApp
+New name: Smarty Pass: Read to Unlock
+Folder location: Desktop > Smarty Pass - Read to Unlock
+Renamed on: July 5, 2026
+
+Note for Claude Cowork projects: this app was previously called "Read Gate" / "ReadGateApp". All project files now live in the "Smarty Pass - Read to Unlock" folder on the Desktop. Search either name to find related files.
